@@ -1,0 +1,11 @@
+@DispatchCore_HostAddress = http://localhost:5075
+
+GET {{DispatchCore_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{DispatchCore_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

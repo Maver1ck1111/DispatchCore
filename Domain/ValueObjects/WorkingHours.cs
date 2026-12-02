@@ -1,7 +1,18 @@
 namespace Domain.ValueObjects;
 
-public sealed record WorkingHours(DayOfWeek DayOfWeek, TimeOnly StartTime, TimeOnly EndTime)
+public sealed record WorkingHours
 {
+    public DayOfWeek DayOfWeek { get; }
+    public TimeOnly StartTime { get; }
+    public TimeOnly EndTime { get; }
+    
+    private WorkingHours(DayOfWeek dayOfWeek, TimeOnly startTime, TimeOnly endTime)
+    {
+        DayOfWeek = dayOfWeek;
+        StartTime = startTime;
+        EndTime = endTime;
+    }
+    
     public static Result<WorkingHours> Create(DayOfWeek dayOfWeek, TimeOnly startTime, TimeOnly endTime)
     {
         if (startTime > endTime) 

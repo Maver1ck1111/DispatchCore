@@ -5,34 +5,70 @@ namespace Domain.Tests;
 
 public class BranchTest
 {
-    private Branch CreateCorrectBranch() => Branch.Create("test", "test", Status.Active, Guid.NewGuid()).Value!;
-    private WorkingHours CreateCorrectWorkingHours(TimeOnly startTime, TimeOnly endTime) => WorkingHours.Create(DayOfWeek.Monday, startTime, endTime).Value!;
-    
-    #region Create entity
-    [Fact]
-    public void CreateBranchWithEmptyName_ShouldReturnValidationError()
+    private static Branch CreateCorrectBranchWithWorkingDays()
     {
-        var result = Branch.Create(string.Empty, "test", Status.Active, Guid.NewGuid());
+        var branch = Branch.Create("test", "test", Status.Active, Guid.NewGuid()).Value!;
+        branch.AddWorkingHours(WorkingHours.Create(DayOfWeek.Monday, new TimeOnly(10, 30), new TimeOnly(13, 30)).Value!);
+        return branch;
+    }
 
-        CommonTests.CheckSingleError(result, ErrorType.Validation);
-    }
-    
-    [Fact]
-    public void CreateBranchWithEmptySlug_ShouldReturnValidationError()
+    private static WorkingHours CreateCorrectWorkingHours(TimeOnly startTime, TimeOnly endTime) => WorkingHours.Create(DayOfWeek.Monday, startTime, endTime).Value!;
+
+    public static TheoryData<Result<Branch>> InvalidBranchInputs => new()
     {
-        var result = Branch.Create("test", string.Empty, Status.Active, Guid.NewGuid());
-        
-        CommonTests.CheckSingleError(result, ErrorType.Validation);
-    }
-    
-    [Fact]
-    public void CreateBranchWithEmptyOrganisationId_ShouldReturnValidationError()
+        { Branch.Create(string.Empty, "test", Status.Active, Guid.NewGuid()) },
+        { Branch.Create("test", string.Empty, Status.Active, Guid.NewGuid()) },
+        { Branch.Create("test", "test", Status.Active, Guid.Empty) }
+    };
+
+    public static TheoryData<Result> InvalidWorkingHoursInputs => new()
     {
-        var result = Branch.Create("test", "test", Status.Active, Guid.Empty);
-        
+        {
+            CreateCorrectBranchWithWorkingDays()
+                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(12, 30)))
+        }, // Working Day With Left Overlap
+        {
+            CreateCorrectBranchWithWorkingDays()
+                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(11, 30), new TimeOnly(14, 30)))
+        }, // Working Day With Right Over lap
+        {
+            CreateCorrectBranchWithWorkingDays()
+                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(11, 30), new TimeOnly(12, 30)))
+        }, // Working Day Inside Anoter Record
+        {
+            CreateCorrectBranchWithWorkingDays()
+                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(14, 30)))
+        }, // Working Day On Top Anoter Record
+        {
+            CreateCorrectBranchWithWorkingDays()
+                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)))
+        } // Same Working Day
+    };
+
+    public static TheoryData<Result> CorrectWorkingHoursInputs => new()
+     {
+        {
+            CreateCorrectBranchWithWorkingDays()
+                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(10, 30)))
+        }, // Working Day With Same Value On Start And End Dates
+        {
+            CreateCorrectBranchWithWorkingDays()
+                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(13, 30), new TimeOnly(14, 30)))
+        }, // Working Day With Same Value On End And Start Dates
+        {
+            CreateCorrectBranchWithWorkingDays()
+                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(0, 30), new TimeOnly(2, 30)))
+        } // Just Correct Working Day
+     };
+
+    //Branch Creation
+    [Theory]
+    [MemberData(nameof(InvalidBranchInputs))]
+    public void CreateBranchWithSingleValidationError(Result<Branch> result)
+    {
         CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
-    
+
     [Fact]
     public void CreateBranchWithAllEmptyValues_ShouldReturnValidationErrors()
     {
@@ -40,7 +76,7 @@ public class BranchTest
 
         CommonTests.CheckMiltpleErrors(result, 3, ErrorType.Validation);
     }
-    
+
     [Fact]
     public void CreateBranch_ShouldReturnSuccess()
     {
@@ -48,85 +84,19 @@ public class BranchTest
 
         CommonTests.CheckSuccess(result);
     }
-    #endregion
 
-    #region Add working days
-    
-    [Fact]
-    public void AddWorkingDayWithLeftOverlap_ShoudReturnConflictError()
+    // Add Working Days
+    [Theory]
+    [MemberData(nameof(InvalidWorkingHoursInputs))]
+    public void AddWorkingDayWithOverlaps(Result result)
     {
-        var branch = CreateCorrectBranch();
-
-        branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)));
-        var result = branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(12, 30)));
-
         CommonTests.CheckSingleError(result, ErrorType.Conflict);
     }
-    
-    [Fact]
-    public void AddWorkingDayWithLeftOverlapWithSameValueOnStartAndEndDates_ShoudSuccess()
+
+    [Theory]
+    [MemberData(nameof(CorrectWorkingHoursInputs))]
+    public void AddWorkingDay_ShouldReturnSuccess(Result result)
     {
-        var branch = CreateCorrectBranch();
-
-        branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)));
-        var result = branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(10, 30)));
-
         CommonTests.CheckSuccess(result);
     }
-    
-    [Fact]
-    public void AddWorkingDayWithRightOverlap_ShoudReturnConflictError()
-    {
-        var branch = CreateCorrectBranch();
-
-        branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)));
-        var result = branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(11, 30), new TimeOnly(14, 30)));
-
-        CommonTests.CheckSingleError(result, ErrorType.Conflict);
-    }
-    
-    [Fact]
-    public void AddWorkingDayWithReftOverlapWithSameValueOnEndAndStartDates_ShoudSuccess()
-    {
-        var branch = CreateCorrectBranch();
-
-        branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)));
-        var result = branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(13, 30), new TimeOnly(14, 30)));
-
-        CommonTests.CheckSuccess(result);
-    }
-
-    [Fact]
-    public void AddWorkingDayInsideAnoterRecord_ShouldReturnConflictError()
-    {
-        var branch = CreateCorrectBranch();
-
-        branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)));
-        var result = branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(11, 30), new TimeOnly(12, 30)));
-
-        CommonTests.CheckSingleError(result, ErrorType.Conflict);
-    }
-    
-    [Fact]
-    public void AddWorkingDayOnTopAnoterRecord_ShouldReturnConflictError()
-    {
-        var branch = CreateCorrectBranch();
-
-        branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)));
-        var result = branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(14, 30)));
-        
-        CommonTests.CheckSingleError(result, ErrorType.Conflict);
-    }
-
-    [Fact]
-    public void AddSameWorkingDay_ShouldReturnConflictError()
-    {
-        var branch = CreateCorrectBranch();
-
-        branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)));
-        var result = branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)));
-
-        CommonTests.CheckSingleError(result, ErrorType.Conflict);
-    }
-    #endregion
 }

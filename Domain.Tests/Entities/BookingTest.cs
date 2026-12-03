@@ -5,35 +5,18 @@ namespace Domain.Tests.Entities;
 
 public class BookingTest
 {
-    [Fact]
-    public void CreateBookingWithEmptyBranchId_ShouldReturnValdaitionError()
+    public static TheoryData<Result<Booking>> InvalidBookingInputs => new()
     {
-        var result = Booking.Create(Guid.Empty, Guid.NewGuid(), DateTime.MaxValue);
-
-        CommonTests.CheckSingleError(result, ErrorType.Validation);
-    }
+        { Booking.Create(Guid.Empty, Guid.NewGuid(), DateTime.MaxValue, null) },
+        { Booking.Create(Guid.NewGuid(), Guid.Empty, DateTime.MaxValue, null) },
+        { Booking.Create(Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow.AddDays(-1), null)},
+        { Booking.Create(Guid.NewGuid(), Guid.NewGuid(), DateTime.MaxValue, Guid.Empty) }
+    };
     
-    [Fact]
-    public void CreateBookingWithEmptyServiceId_ShouldReturnValdaitionError()
+    [Theory]
+    [MemberData(nameof(InvalidBookingInputs))]
+    public void CreateBookingWithSingleValidationErrors(Result<Booking> result)
     {
-        var result = Booking.Create(Guid.NewGuid(), Guid.Empty, DateTime.MaxValue);
-
-        CommonTests.CheckSingleError(result, ErrorType.Validation);
-    }
-    
-    [Fact]
-    public void CreateBookingWithIncorrectDateTime_ShouldReturnValdaitionError()
-    {
-        var result = Booking.Create(Guid.NewGuid(), Guid.NewGuid(), DateTime.MinValue);
-
-        CommonTests.CheckSingleError(result, ErrorType.Validation);
-    }
-    
-    [Fact]
-    public void CreateBookingWithEmptyResourceId_ShouldReturnValdaitionError()
-    {
-        var result = Booking.Create(Guid.NewGuid(), Guid.NewGuid(), DateTime.MaxValue, Guid.Empty);
-
         CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     

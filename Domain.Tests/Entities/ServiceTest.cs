@@ -6,34 +6,33 @@ namespace Domain.Tests;
 
 public class ServiceTest
 {
-    [Fact]
-    public void CreateServiceWithEmptyName_ShouldReturnValidationError()
+    public static TheoryData<Result<Service>> InvalidSercicesInputs => new()
     {
-        var result = Service.Create(string.Empty, Money.Create(10, Currency.UAH).Value!, new TimeSpan(22, 22, 22));
-
-        CommonTests.CheckSingleError(result, ErrorType.Validation);
-    }
+        { Service.Create(string.Empty, Money.Create(10, Currency.UAH).Value!, new TimeSpan(22, 22, 22), Guid.NewGuid()) },
+        { Service.Create("test", Money.Create(10, Currency.UAH).Value!, new TimeSpan(-22, -22, -22), Guid.NewGuid()) },
+        { Service.Create("test", Money.Create(10, Currency.UAH).Value!, new TimeSpan(22, 22, 22), Guid.Empty) },
+        
+    };
     
-    [Fact]
-    public void CreateServiceWithTimeLessThanZero_ShouldReturnValidationError()
+    [Theory]
+    [MemberData(nameof(InvalidSercicesInputs))]
+    public void CreateServiceWithSingleErrors(Result<Service> result)
     {
-        var result = Service.Create("test", Money.Create(10, Currency.UAH).Value!, new TimeSpan(-22, -22, -22));
-
         CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]
     public void CreateServiceWithIncorrectValues_ShouldReturnValidationErrors()
     {
-        var result = Service.Create(string.Empty, Money.Create(10, Currency.UAH).Value!, new TimeSpan(-22, -22, -22));
+        var result = Service.Create(string.Empty, Money.Create(10, Currency.UAH).Value!, new TimeSpan(-22, -22, -22), Guid.Empty);
 
-        CommonTests.CheckMiltpleErrors(result, 2, ErrorType.Validation);
+        CommonTests.CheckMiltpleErrors(result, 3, ErrorType.Validation);
     }
     
     [Fact]
     public void CreateService_ShouldReturnSuccess()
     {
-        var result = Service.Create("test", Money.Create(10, Currency.UAH).Value!, new TimeSpan(22, 22, 22));
+        var result = Service.Create("test", Money.Create(10, Currency.UAH).Value!, new TimeSpan(22, 22, 22), Guid.NewGuid());
 
         CommonTests.CheckSuccess(result);
     }

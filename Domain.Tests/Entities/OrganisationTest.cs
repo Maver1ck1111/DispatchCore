@@ -4,19 +4,16 @@ namespace Domain.Tests;
 
 public class OrganisationTest
 {
-    [Fact]
-    public void CreateOrganisationWithEmptyName_ShouldReturnValidationError()
+    public static TheoryData<Result<Organisation>> InvalidOrganisationsInputs => new()
     {
-        var result = Organisation.Create(string.Empty, "test", Status.Active);
-
-        CommonTests.CheckSingleError(result, ErrorType.Validation);
-    }
+        { Organisation.Create(string.Empty, "test", Status.Active) },
+        { Organisation.Create("test", string.Empty, Status.Active) }
+    };
     
-    [Fact]
-    public void CreateOrganisationWithEmptySlug_ShouldReturnValidationError()
+    [Theory]
+    [MemberData(nameof(InvalidOrganisationsInputs))]
+    public void CreateOrganisationWithSingleErrors(Result result)
     {
-        var result = Organisation.Create("test", string.Empty, Status.Active);
-
         CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     

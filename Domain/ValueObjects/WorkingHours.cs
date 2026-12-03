@@ -17,6 +17,7 @@ public sealed record WorkingHours
     {
         return new ValidationBuilder()
             .NotBigger(startTime, "start time", endTime, "end time")
+            .Ensure(startTime != endTime, "Time cannot be same")
             .ToResult(() => new WorkingHours(dayOfWeek, startTime, endTime));
     }
 };

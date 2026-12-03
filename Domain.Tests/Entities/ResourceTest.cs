@@ -5,19 +5,16 @@ namespace Domain.Tests;
 
 public class ResourceTest
 {
-    [Fact]
-    public void CreateResourceWithEmptyName_ShouldReturnValidationError()
+    public static TheoryData<Result<Resource>> InvalidResorcesInputs => new()
     {
-        var result = Resource.Create(string.Empty, ResourceType.Human, Guid.NewGuid());
-
-        CommonTests.CheckSingleError(result, ErrorType.Validation);
-    }
+        { Resource.Create("test", ResourceType.Human, Guid.Empty) },
+        { Resource.Create(string.Empty, ResourceType.Human, Guid.NewGuid()) }
+    };
     
-    [Fact]
-    public void CreateResourceWithEmptyBranchId_ShouldReturnValidationError()
+    [Theory]
+    [MemberData(nameof(InvalidResorcesInputs))]
+    public void CreateResourceWithSingleErrors(Result<Resource> result)
     {
-        var result = Resource.Create("test", ResourceType.Human, Guid.Empty);
-
         CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     

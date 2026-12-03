@@ -18,7 +18,7 @@ public class Branch : BaseEntity
         string slug,
         Status status,
         Guid organisatinId,
-        Location? location = null)
+        Location? location)
     {
         _id = id;
         _name = name;

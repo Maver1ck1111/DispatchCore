@@ -8,13 +8,11 @@ namespace Domain.Tests;
 public class NonWorkingDateTimeTest
 {
     [Fact]
-    public void CreateNonWorkingHoursWithEndDateBiggerThanStart_ShouldReturnValidationError()
+    public void CreateNonWorkingHoursWithStartDateBiggerThanEnd_ShouldReturnValidationError()
     {
         var result = NonWorkingDayTime.Create(new DateTime(2026, 12, 10), new DateTime(2026, 11, 10));
 
-        result.IsFailure.Should().Be(true);
-        result.Errors.Should().HaveCount(1);
-        result.Errors[0].Type.Should().Be(ErrorType.Validation);
+        CommonTests.CheckSingleValidationError(result);
     }
     
     [Fact]
@@ -22,7 +20,6 @@ public class NonWorkingDateTimeTest
     {
         var result = NonWorkingDayTime.Create(new DateTime(2026, 10, 10), new DateTime(2026, 11, 10));
 
-        result.IsSuccess.Should().Be(true);
-        result.Value.Should().NotBeNull();
+        CommonTests.CheckSuccess(result);
     }
 }

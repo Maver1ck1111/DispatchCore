@@ -12,9 +12,7 @@ public class WorkingHoursTest
     {
         var result = WorkingHours.Create(DayOfWeek.Friday, new TimeOnly(20, 30), new TimeOnly(10, 30));
 
-        result.IsFailure.Should().Be(true);
-        result.Errors.Should().HaveCount(1);
-        result.Errors[0].Type.Should().Be(ErrorType.Validation);
+        CommonTests.CheckSingleValidationError(result);
     }
     
     [Fact]

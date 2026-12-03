@@ -13,9 +13,8 @@ public sealed record NonWorkingDayTime
     
     public static Result<NonWorkingDayTime> Create(DateTime startDateTime, DateTime endDateTime)
     {
-        if (startDateTime > endDateTime)
-            return Result<NonWorkingDayTime>.Failed(Error.Validation("Start date cannot be bigger than end date"));
-
-        return Result<NonWorkingDayTime>.Success(new NonWorkingDayTime(startDateTime, endDateTime));
+        return new ValidationBuilder()
+            .NotBigger(startDateTime, "start time", endDateTime, "end time")
+            .ToResult(() => new NonWorkingDayTime(startDateTime, endDateTime));
     }
 }

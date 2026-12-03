@@ -1,7 +1,5 @@
 using Domain.Enums;
 
-using FluentAssertions;
-
 namespace Domain.Tests;
 
 public class BranchTest
@@ -11,10 +9,8 @@ public class BranchTest
     public void CreateBranchWithEmptyName_ShouldReturnValidationError()
     {
         var result = Branch.Create(string.Empty, "test", Status.Active, Guid.NewGuid());
-        
-        result.IsFailure.Should().Be(true);
-        result.Errors.Should().HaveCount(1);
-        result.Errors[0].Type.Should().Be(ErrorType.Validation);
+
+        CommonTests.CheckSingleValidationError(result);
     }
     
     [Fact]
@@ -22,9 +18,7 @@ public class BranchTest
     {
         var result = Branch.Create("test", string.Empty, Status.Active, Guid.NewGuid());
         
-        result.IsFailure.Should().Be(true);
-        result.Errors.Should().HaveCount(1);
-        result.Errors[0].Type.Should().Be(ErrorType.Validation);
+        CommonTests.CheckSingleValidationError(result);
     }
     
     [Fact]
@@ -32,31 +26,22 @@ public class BranchTest
     {
         var result = Branch.Create("test", "test", Status.Active, Guid.Empty);
         
-        result.IsFailure.Should().Be(true);
-        result.Errors.Should().HaveCount(1);
-        result.Errors[0].Type.Should().Be(ErrorType.Validation);
+        CommonTests.CheckSingleValidationError(result);
     }
     
     [Fact]
-    public void CreateBranchWithAllEmptyValues_ShouldReturnValidationError()
+    public void CreateBranchWithAllEmptyValues_ShouldReturnValidationErrors()
     {
         var result = Branch.Create(string.Empty, string.Empty, Status.Active, Guid.Empty);
-        
-        result.IsFailure.Should().Be(true);
-        result.Errors.Should().HaveCount(3);
-        
-        foreach (var error in result.Errors)
-        {
-            error.Type.Should().Be(ErrorType.Validation);
-        }
+
+        CommonTests.CheckMiltpleValidationErrors(result, 3);
     }
     
     [Fact]
     public void CreateBranch_ShouldReturnSuccess()
     {
         var result = Branch.Create("test", "test", Status.Active, Guid.NewGuid());
-        
-        result.IsSuccess.Should().Be(true);
-        result.Value.Should().NotBeNull();
+
+        CommonTests.CheckSuccess(result);
     }
 }

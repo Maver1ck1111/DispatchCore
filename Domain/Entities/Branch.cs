@@ -17,8 +17,8 @@ public class Branch : BaseEntity
         string name,
         string slug,
         Status status,
-        Location? location,
-        Guid organisatinId)
+        Guid organisatinId,
+        Location? location = null)
     {
         _id = id;
         _name = name;
@@ -35,19 +35,10 @@ public class Branch : BaseEntity
         Guid organisatinId,
         Location? location = null)
     {
-        List<Error> erros = new();
-
-        if (string.IsNullOrEmpty(name))
-            erros.Add(Error.Validation("Name cannot be empty"));
-
-        if (string.IsNullOrEmpty(slug))
-            erros.Add(Error.Validation("Slug cannot be ampty"));
-
-        if (organisatinId == Guid.Empty)
-            erros.Add(Error.Validation("Organisation guid cannot be empty"));
-
-        return erros.Count == 0 ?
-            Result<Branch>.Success(new Branch(Guid.NewGuid(), name, slug, status, location, organisatinId)) :
-            Result<Branch>.Failed(erros);
+        return new ValidationBuilder()
+            .NotEmpty(name, nameof(name))
+            .NotEmpty(slug, nameof(slug))
+            .NotEmpty(organisatinId, nameof(organisatinId))
+            .ToResult(() => new Branch(Guid.NewGuid(), name, slug, status, organisatinId, location));
     }
 }

@@ -27,16 +27,9 @@ public class Organisation : BaseEntity
         Status status
     )
     {
-        List<Error> erros = new();
-
-        if (string.IsNullOrEmpty(name))
-            erros.Add(Error.Validation("Name cannot be empty"));
-
-        if (string.IsNullOrEmpty(slug))
-            erros.Add(Error.Validation("Slug cannot be ampty"));
-
-        return erros.Count == 0 ?
-            Result<Organisation>.Success(new Organisation(Guid.NewGuid(), name, slug, status)) :
-            Result<Organisation>.Failed(erros);
+        return new ValidationBuilder()
+            .NotEmpty(name, nameof(name))
+            .NotEmpty(slug, nameof(slug))
+            .ToResult(() => new Organisation(Guid.NewGuid(), name, slug, status));
     }
 }

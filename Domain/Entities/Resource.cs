@@ -26,16 +26,9 @@ public class Resource : BaseEntity
 
     public static Result<Resource> Create(string name, ResourceType type, Guid branchId, List<NonWorkingDayTime>? nonWorkingDays = null)
     {
-        List<Error> errors = new();
-
-        if (string.IsNullOrEmpty(name))
-            errors.Add(Error.Validation("Name cannot be empty"));
-
-        if (branchId == Guid.Empty)
-            errors.Add(Error.Validation("BranchId cannot be null"));
-
-        return errors.Count == 0 ?
-            Result<Resource>.Success(new Resource(Guid.NewGuid(), name, type, branchId, nonWorkingDays)) :
-            Result<Resource>.Failed(errors);
+        return new ValidationBuilder()
+            .NotEmpty(name, nameof(name))
+            .NotEmpty(branchId, nameof(branchId))
+            .ToResult(() => new Resource(Guid.NewGuid(), name, type, branchId, nonWorkingDays));
     }
 }

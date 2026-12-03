@@ -2,5 +2,6 @@ namespace Domain.Enums;
 
 public enum ErrorType
 {
-    Validation
+    Validation,
+    Conflict
 }

@@ -12,7 +12,7 @@ public class NonWorkingDateTimeTest
     {
         var result = NonWorkingDayTime.Create(new DateTime(2026, 12, 10), new DateTime(2026, 11, 10));
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]

@@ -9,7 +9,7 @@ public class OrganisationTest
     {
         var result = Organisation.Create(string.Empty, "test", Status.Active);
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]
@@ -17,7 +17,7 @@ public class OrganisationTest
     {
         var result = Organisation.Create("test", string.Empty, Status.Active);
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]
@@ -25,7 +25,7 @@ public class OrganisationTest
     {
         var result = Organisation.Create(string.Empty, string.Empty, Status.Active);
 
-        CommonTests.CheckMiltpleValidationErrors(result, 2);
+        CommonTests.CheckMiltpleErrors(result, 2, ErrorType.Validation);
     }
     
     [Fact]

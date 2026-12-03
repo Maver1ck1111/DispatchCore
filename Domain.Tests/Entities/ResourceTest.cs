@@ -1,8 +1,6 @@
 using Domain.Entities;
 using Domain.Enums;
 
-using FluentAssertions;
-
 namespace Domain.Tests;
 
 public class ResourceTest
@@ -12,7 +10,7 @@ public class ResourceTest
     {
         var result = Resource.Create(string.Empty, ResourceType.Human, Guid.NewGuid());
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]
@@ -20,7 +18,7 @@ public class ResourceTest
     {
         var result = Resource.Create("test", ResourceType.Human, Guid.Empty);
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]
@@ -28,7 +26,7 @@ public class ResourceTest
     {
         var result = Resource.Create(string.Empty, ResourceType.Human, Guid.Empty);
 
-        CommonTests.CheckMiltpleValidationErrors(result, 2);
+        CommonTests.CheckMiltpleErrors(result, 2, ErrorType.Validation);
     }
     
     [Fact]

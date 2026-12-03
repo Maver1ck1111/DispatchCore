@@ -41,4 +41,24 @@ public class Branch : BaseEntity
             .NotEmpty(organisatinId, nameof(organisatinId))
             .ToResult(() => new Branch(Guid.NewGuid(), name, slug, status, organisatinId, location));
     }
+
+    public Result AddWorkingHours(WorkingHours workingHours)
+    {
+        if (OverlapsWith(workingHours))
+            return Result.Failed(Error.Conflict("Working hours cannot overlap anothers"));
+
+        _workingDays.Add(workingHours);
+
+        return Result.Success();
+    }
+
+    private bool OverlapsWith(WorkingHours workingHours)
+    {
+        int overLapsCount = _workingDays.Count(x => 
+            x.DayOfWeek == workingHours.DayOfWeek &&
+            x.StartTime < workingHours.EndTime &&
+            workingHours.StartTime < x.EndTime);
+
+        return overLapsCount != 0;
+    }
 }

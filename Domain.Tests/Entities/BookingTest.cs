@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Enums;
 
 namespace Domain.Tests.Entities;
 
@@ -9,7 +10,7 @@ public class BookingTest
     {
         var result = Booking.Create(Guid.Empty, Guid.NewGuid(), DateTime.MaxValue);
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]
@@ -17,7 +18,7 @@ public class BookingTest
     {
         var result = Booking.Create(Guid.NewGuid(), Guid.Empty, DateTime.MaxValue);
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]
@@ -25,7 +26,7 @@ public class BookingTest
     {
         var result = Booking.Create(Guid.NewGuid(), Guid.NewGuid(), DateTime.MinValue);
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]
@@ -33,7 +34,7 @@ public class BookingTest
     {
         var result = Booking.Create(Guid.NewGuid(), Guid.NewGuid(), DateTime.MaxValue, Guid.Empty);
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]

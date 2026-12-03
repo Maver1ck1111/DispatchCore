@@ -10,7 +10,7 @@ public class MoneyTest
     {
         var result = Money.Create(-10, Currency.EUR);
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]

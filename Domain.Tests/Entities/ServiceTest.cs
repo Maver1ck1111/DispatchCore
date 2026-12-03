@@ -11,7 +11,7 @@ public class ServiceTest
     {
         var result = Service.Create(string.Empty, Money.Create(10, Currency.UAH).Value!, new TimeSpan(22, 22, 22));
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]
@@ -19,7 +19,7 @@ public class ServiceTest
     {
         var result = Service.Create("test", Money.Create(10, Currency.UAH).Value!, new TimeSpan(-22, -22, -22));
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]
@@ -27,7 +27,7 @@ public class ServiceTest
     {
         var result = Service.Create(string.Empty, Money.Create(10, Currency.UAH).Value!, new TimeSpan(-22, -22, -22));
 
-        CommonTests.CheckMiltpleValidationErrors(result, 2);
+        CommonTests.CheckMiltpleErrors(result, 2, ErrorType.Validation);
     }
     
     [Fact]

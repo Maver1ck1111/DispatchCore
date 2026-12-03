@@ -12,7 +12,7 @@ public class WorkingHoursTest
     {
         var result = WorkingHours.Create(DayOfWeek.Friday, new TimeOnly(20, 30), new TimeOnly(10, 30));
 
-        CommonTests.CheckSingleValidationError(result);
+        CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     
     [Fact]

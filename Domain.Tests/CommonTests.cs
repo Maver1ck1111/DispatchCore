@@ -6,21 +6,21 @@ namespace Domain.Tests;
 
 public static class CommonTests
 {
-    public static void CheckSingleValidationError(Result result)
+    public static void CheckSingleError(Result result, ErrorType errorType)
     {
         result.IsFailure.Should().Be(true);
         result.Errors.Count.Should().Be(1);
-        result.Errors[0].Type.Should().Be(ErrorType.Validation);
+        result.Errors[0].Type.Should().Be(errorType);
     }
 
-    public static void CheckMiltpleValidationErrors(Result result, int errorCount)
+    public static void CheckMiltpleErrors(Result result, int errorCount, ErrorType errorTypes)
     {
         result.IsFailure.Should().Be(true);
         result.Errors.Count.Should().Be(errorCount);
         
         foreach (var error in result.Errors)
         {
-            error.Type.Should().Be(ErrorType.Validation);
+            error.Type.Should().Be(errorTypes);
         }
     }
     
@@ -28,5 +28,10 @@ public static class CommonTests
     {
         result.IsSuccess.Should().Be(true);
         result.Value.Should().NotBeNull();
+    }
+    
+    public static void CheckSuccess(Result result)
+    {
+        result.IsSuccess.Should().Be(true);
     }
 }

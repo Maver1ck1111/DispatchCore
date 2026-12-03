@@ -1,7 +1,7 @@
 using Domain.Enums;
 using Domain.ValueObjects;
 
-namespace Domain.Tests;
+namespace Domain.Tests.ValueObjects;
 
 public class MoneyTest
 {

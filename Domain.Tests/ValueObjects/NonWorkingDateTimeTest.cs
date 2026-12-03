@@ -1,9 +1,7 @@
 using Domain.Enums;
 using Domain.ValueObjects;
 
-using FluentAssertions;
-
-namespace Domain.Tests;
+namespace Domain.Tests.ValueObjects;
 
 public class NonWorkingDateTimeTest
 {

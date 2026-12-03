@@ -30,4 +30,30 @@ public class Resource : BaseEntity
             .NotEmpty(branchId, nameof(branchId))
             .ToResult(() => new Resource(Guid.NewGuid(), name, type, branchId));
     }
+
+    public Result AddNonWorkingDayTime(NonWorkingDayTime period)
+    {
+        if (OverlapsWith(period))
+            return Result.Failed(Error.Conflict("Non working time cannot overlap another"));
+
+        _nonWorkingDates.Add(period);
+        return Result.Success();
+    }
+
+    public bool IsAvailable(DateTime dateTime, TimeSpan forhowLong)
+    {
+        var endDateTime = dateTime.Add(forhowLong);
+        
+        return !_nonWorkingDates.Any(x =>
+            x.StartDateTime < endDateTime &&
+            dateTime < x.EndDateTime);
+    }
+    
+    private bool OverlapsWith(NonWorkingDayTime period)
+    {
+        int overlapsCount = _nonWorkingDates
+            .Count(x => x.StartDateTime < period.EndDateTime && period.StartDateTime < x.EndDateTime);
+
+        return overlapsCount != 0;
+    }
 }

@@ -1,71 +1,73 @@
 using Domain.Enums;
 using Domain.ValueObjects;
 
-namespace Domain.Tests;
+namespace Domain.Tests.Entities;
 
 public class BranchTest
 {
     private static Branch CreateCorrectBranchWithWorkingDays()
     {
         var branch = Branch.Create("test", "test", Status.Active, Guid.NewGuid()).Value!;
-        branch.AddWorkingHours(WorkingHours.Create(DayOfWeek.Monday, new TimeOnly(10, 30), new TimeOnly(13, 30)).Value!);
+        branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)));
         return branch;
     }
 
     private static WorkingHours CreateCorrectWorkingHours(TimeOnly startTime, TimeOnly endTime) => WorkingHours.Create(DayOfWeek.Monday, startTime, endTime).Value!;
 
-    public static TheoryData<Result<Branch>> InvalidBranchInputs => new()
+    public static TheoryData<string, string, Status, Guid> InvalidBranchInputs => new()
     {
-        { Branch.Create(string.Empty, "test", Status.Active, Guid.NewGuid()) },
-        { Branch.Create("test", string.Empty, Status.Active, Guid.NewGuid()) },
-        { Branch.Create("test", "test", Status.Active, Guid.Empty) }
+        { string.Empty, "test", Status.Active, Guid.NewGuid() },
+        { "test", string.Empty, Status.Active, Guid.NewGuid() },
+        { "test", "test", Status.Active, Guid.Empty }
     };
 
-    public static TheoryData<Result> InvalidWorkingHoursInputs => new()
+    public static TheoryData<Branch, WorkingHours> InvalidWorkingHoursInputs => new()
     {
         {
-            CreateCorrectBranchWithWorkingDays()
-                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(12, 30)))
+            CreateCorrectBranchWithWorkingDays(),
+            CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(12, 30))
         }, // Working Day With Left Overlap
         {
-            CreateCorrectBranchWithWorkingDays()
-                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(11, 30), new TimeOnly(14, 30)))
+            CreateCorrectBranchWithWorkingDays(),
+            CreateCorrectWorkingHours(new TimeOnly(11, 30), new TimeOnly(14, 30))
         }, // Working Day With Right Over lap
         {
-            CreateCorrectBranchWithWorkingDays()
-                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(11, 30), new TimeOnly(12, 30)))
+            CreateCorrectBranchWithWorkingDays(),
+            CreateCorrectWorkingHours(new TimeOnly(11, 30), new TimeOnly(12, 30))
         }, // Working Day Inside Anoter Record
         {
-            CreateCorrectBranchWithWorkingDays()
-                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(14, 30)))
+            CreateCorrectBranchWithWorkingDays(),
+            CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(14, 30))
         }, // Working Day On Top Anoter Record
         {
-            CreateCorrectBranchWithWorkingDays()
-                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)))
+            CreateCorrectBranchWithWorkingDays(),
+            CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30))
         } // Same Working Day
     };
 
-    public static TheoryData<Result> CorrectWorkingHoursInputs => new()
+    // checking the touching time
+    public static TheoryData<Branch, WorkingHours> CorrectWorkingHoursInputs => new()
      {
         {
-            CreateCorrectBranchWithWorkingDays()
-                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(10, 30)))
-        }, // Working Day With Same Value On Start And End Dates
+            CreateCorrectBranchWithWorkingDays(),
+            CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(10, 30))
+        },
         {
-            CreateCorrectBranchWithWorkingDays()
-                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(13, 30), new TimeOnly(14, 30)))
-        }, // Working Day With Same Value On End And Start Dates
+            CreateCorrectBranchWithWorkingDays(),
+            CreateCorrectWorkingHours(new TimeOnly(13, 30), new TimeOnly(14, 30))
+        },
         {
-            CreateCorrectBranchWithWorkingDays()
-                .AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(0, 30), new TimeOnly(2, 30)))
-        } // Just Correct Working Day
+            CreateCorrectBranchWithWorkingDays(),
+            CreateCorrectWorkingHours(new TimeOnly(0, 30), new TimeOnly(2, 30))
+        } // just correct value
      };
 
     //Branch Creation
     [Theory]
     [MemberData(nameof(InvalidBranchInputs))]
-    public void CreateBranchWithSingleValidationError(Result<Branch> result)
+    public void CreateBranchWithSingleValidationError(string name, string slug, Status status, Guid organisationId)
     {
+        var result = Branch.Create(name, slug, status, organisationId);
         CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
 
@@ -88,15 +90,17 @@ public class BranchTest
     // Add Working Days
     [Theory]
     [MemberData(nameof(InvalidWorkingHoursInputs))]
-    public void AddWorkingDayWithOverlaps(Result result)
+    public void AddWorkingDayWithOverlaps(Branch branch, WorkingHours workingHours)
     {
+        var result = branch.AddWorkingHours(workingHours);
         CommonTests.CheckSingleError(result, ErrorType.Conflict);
     }
 
     [Theory]
     [MemberData(nameof(CorrectWorkingHoursInputs))]
-    public void AddWorkingDay_ShouldReturnSuccess(Result result)
+    public void AddWorkingDay_ShouldReturnSuccess(Branch branch, WorkingHours workingHours)
     {
+        var result = branch.AddWorkingHours(workingHours);
         CommonTests.CheckSuccess(result);
     }
 }

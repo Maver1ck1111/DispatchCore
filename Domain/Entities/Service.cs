@@ -28,7 +28,7 @@ public class Service : BaseEntity
         return new ValidationBuilder()
             .NotEmpty(name, nameof(name))
             .NotEmpty(branchId, nameof(branchId))
-            .Ensure(time.Minutes > 0, "Time cannot be less than zero")
+            .Ensure(time > TimeSpan.Zero, "Time cannot be less than zero")
             .ToResult(() => new Service(Guid.NewGuid(), name, cost, time, branchId));
     }
 }

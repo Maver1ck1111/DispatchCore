@@ -1,9 +1,7 @@
 using Domain.Enums;
 using Domain.ValueObjects;
 
-using FluentAssertions;
-
-namespace Domain.Tests;
+namespace Domain.Tests.ValueObjects;
 
 public class WorkingHoursTest
 {
@@ -20,7 +18,6 @@ public class WorkingHoursTest
     {
         var result = WorkingHours.Create(DayOfWeek.Friday, new TimeOnly(10, 30), new TimeOnly(20, 30));
 
-        result.IsSuccess.Should().Be(true);
-        result.Value.Should().NotBeNull();
+        CommonTests.CheckSuccess(result);
     }
 }

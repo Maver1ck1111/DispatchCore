@@ -1,19 +1,20 @@
 using Domain.Enums;
 
-namespace Domain.Tests;
+namespace Domain.Tests.Entities;
 
 public class OrganisationTest
 {
-    public static TheoryData<Result<Organisation>> InvalidOrganisationsInputs => new()
+    public static TheoryData<string, string, Status> InvalidOrganisationsInputs => new()
     {
-        { Organisation.Create(string.Empty, "test", Status.Active) },
-        { Organisation.Create("test", string.Empty, Status.Active) }
+        { string.Empty, "test", Status.Active },
+        { "test", string.Empty, Status.Active }
     };
     
     [Theory]
     [MemberData(nameof(InvalidOrganisationsInputs))]
-    public void CreateOrganisationWithSingleErrors(Result result)
+    public void CreateOrganisationWithSingleErrors(string name, string slug, Status status)
     {
+        var result = Organisation.Create(name, slug, status);
         CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
     

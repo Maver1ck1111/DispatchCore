@@ -6,11 +6,16 @@ namespace Domain.Tests;
 
 public static class CommonTests
 {
-    public static void CheckSingleError(Result result, ErrorType errorType)
+    public static void CheckSingleError(Result result, ErrorType errorType, string? errorMessage = null)
     {
         result.IsFailure.Should().Be(true);
         result.Errors.Count.Should().Be(1);
         result.Errors[0].Type.Should().Be(errorType);
+
+        if (errorMessage is not null)
+        {
+            result.Errors[0].Description.Should().Be(errorMessage);
+        }
     }
 
     public static void CheckMiltpleErrors(Result result, int errorCount, ErrorType errorTypes)

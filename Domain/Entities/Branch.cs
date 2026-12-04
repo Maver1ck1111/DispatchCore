@@ -10,8 +10,9 @@ public class Branch : BaseEntity
     private Status _status;
     private Location? _location;
     private Guid _organisationId;
-    private List<WorkingHours> _workingDays = new();
-
+    private List<WorkingSchedule> _workingDays = new();
+    private List<NonWorkingDayTime> _nonWorkingDayTime = new();
+    
     private Branch(
         Guid id,
         string name,
@@ -20,7 +21,7 @@ public class Branch : BaseEntity
         Guid organisatinId,
         Location? location)
     {
-        _id = id;
+        Id = id;
         _name = name;
         _slug = slug;
         _status = status;
@@ -41,8 +42,26 @@ public class Branch : BaseEntity
             .NotEmpty(organisatinId, nameof(organisatinId))
             .ToResult(() => new Branch(Guid.NewGuid(), name, slug, status, organisatinId, location));
     }
+    
+    public bool IsWorking(DateTime startDateTime, TimeSpan duration)
+    {
+        var workingDay = _workingDays.FirstOrDefault(x => x.DayOfWeek == startDateTime.DayOfWeek);
 
-    public Result AddWorkingHours(WorkingHours workingHours)
+        var endTime = startDateTime.Add(duration);
+        
+        if (workingDay is null)
+            return false;
+
+        if (_nonWorkingDayTime.Any(x => x.StartDateTime < endTime && startDateTime < x.EndDateTime))
+            return false;
+
+        if (!(workingDay.StartTime.ToTimeSpan() <= startDateTime.TimeOfDay && endTime.TimeOfDay <= workingDay.EndTime.ToTimeSpan() && endTime.DayOfWeek == workingDay.DayOfWeek))
+            return false;
+
+        return true;
+    }
+
+    public Result AddWorkingHours(WorkingSchedule workingHours)
     {
         if (OverlapsWith(workingHours))
             return Result.Failed(Error.Conflict("Working hours cannot overlap anothers"));
@@ -52,7 +71,9 @@ public class Branch : BaseEntity
         return Result.Success();
     }
 
-    private bool OverlapsWith(WorkingHours workingHours)
+    public bool IsActive() => _status == Status.Active;
+
+    private bool OverlapsWith(WorkingSchedule workingHours)
     {
         int overLapsCount = _workingDays.Count(x => 
             x.DayOfWeek == workingHours.DayOfWeek &&

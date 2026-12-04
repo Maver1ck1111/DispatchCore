@@ -2,5 +2,5 @@ namespace Domain;
 
 public class BaseEntity
 {
-    protected Guid _id;
+    public Guid Id { get; protected set; }
 }

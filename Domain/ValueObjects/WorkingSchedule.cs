@@ -1,23 +1,23 @@
 namespace Domain.ValueObjects;
 
-public sealed record WorkingHours
+public sealed record WorkingSchedule
 {
     public DayOfWeek DayOfWeek { get; }
     public TimeOnly StartTime { get; }
     public TimeOnly EndTime { get; }
     
-    private WorkingHours(DayOfWeek dayOfWeek, TimeOnly startTime, TimeOnly endTime)
+    private WorkingSchedule(DayOfWeek dayOfWeek, TimeOnly startTime, TimeOnly endTime)
     {
         DayOfWeek = dayOfWeek;
         StartTime = startTime;
         EndTime = endTime;
     }
     
-    public static Result<WorkingHours> Create(DayOfWeek dayOfWeek, TimeOnly startTime, TimeOnly endTime)
+    public static Result<WorkingSchedule> Create(DayOfWeek dayOfWeek, TimeOnly startTime, TimeOnly endTime)
     {
         return new ValidationBuilder()
             .NotBigger(startTime, "start time", endTime, "end time")
             .Ensure(startTime != endTime, "Time cannot be same")
-            .ToResult(() => new WorkingHours(dayOfWeek, startTime, endTime));
+            .ToResult(() => new WorkingSchedule(dayOfWeek, startTime, endTime));
     }
 };

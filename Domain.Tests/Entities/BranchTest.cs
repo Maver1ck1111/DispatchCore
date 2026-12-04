@@ -5,15 +5,6 @@ namespace Domain.Tests.Entities;
 
 public class BranchTest
 {
-    private static Branch CreateCorrectBranchWithWorkingDays()
-    {
-        var branch = Branch.Create("test", "test", Status.Active, Guid.NewGuid()).Value!;
-        branch.AddWorkingHours(CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30)));
-        return branch;
-    }
-
-    private static WorkingHours CreateCorrectWorkingHours(TimeOnly startTime, TimeOnly endTime) => WorkingHours.Create(DayOfWeek.Monday, startTime, endTime).Value!;
-
     public static TheoryData<string, string, Status, Guid> InvalidBranchInputs => new()
     {
         { string.Empty, "test", Status.Active, Guid.NewGuid() },
@@ -21,44 +12,44 @@ public class BranchTest
         { "test", "test", Status.Active, Guid.Empty }
     };
 
-    public static TheoryData<Branch, WorkingHours> InvalidWorkingHoursInputs => new()
+    public static TheoryData<Branch, WorkingSchedule> InvalidWorkingHoursInputs => new()
     {
         {
-            CreateCorrectBranchWithWorkingDays(),
-            CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(12, 30))
+            CommonFactory.CreateBranchWithSchedule(),
+            CommonFactory.CreateWorkingHours(startTime: new TimeOnly(9, 30), endTime:new TimeOnly(12, 30))
         }, // Working Day With Left Overlap
         {
-            CreateCorrectBranchWithWorkingDays(),
-            CreateCorrectWorkingHours(new TimeOnly(11, 30), new TimeOnly(14, 30))
+            CommonFactory.CreateBranchWithSchedule(),
+            CommonFactory.CreateWorkingHours(startTime: new TimeOnly(11, 30), endTime: new TimeOnly(14, 30))
         }, // Working Day With Right Over lap
         {
-            CreateCorrectBranchWithWorkingDays(),
-            CreateCorrectWorkingHours(new TimeOnly(11, 30), new TimeOnly(12, 30))
+            CommonFactory.CreateBranchWithSchedule(),
+            CommonFactory.CreateWorkingHours(startTime: new TimeOnly(11, 30), endTime: new TimeOnly(12, 30))
         }, // Working Day Inside Anoter Record
         {
-            CreateCorrectBranchWithWorkingDays(),
-            CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(14, 30))
+            CommonFactory.CreateBranchWithSchedule(),
+            CommonFactory.CreateWorkingHours(startTime: new TimeOnly(9, 30), endTime: new TimeOnly(14, 30))
         }, // Working Day On Top Anoter Record
         {
-            CreateCorrectBranchWithWorkingDays(),
-            CreateCorrectWorkingHours(new TimeOnly(10, 30), new TimeOnly(13, 30))
+            CommonFactory.CreateBranchWithSchedule(),
+            CommonFactory.CreateWorkingHours(startTime: new TimeOnly(10, 30), endTime: new TimeOnly(13, 30))
         } // Same Working Day
     };
 
     // checking the touching time
-    public static TheoryData<Branch, WorkingHours> CorrectWorkingHoursInputs => new()
+    public static TheoryData<Branch, WorkingSchedule> CorrectWorkingHoursInputs => new()
      {
         {
-            CreateCorrectBranchWithWorkingDays(),
-            CreateCorrectWorkingHours(new TimeOnly(9, 30), new TimeOnly(10, 30))
+            CommonFactory.CreateBranchWithSchedule(),
+            CommonFactory.CreateWorkingHours(startTime: new TimeOnly(9, 30), endTime: new TimeOnly(10, 30))
         },
         {
-            CreateCorrectBranchWithWorkingDays(),
-            CreateCorrectWorkingHours(new TimeOnly(13, 30), new TimeOnly(14, 30))
+            CommonFactory.CreateBranchWithSchedule(),
+            CommonFactory.CreateWorkingHours(startTime: new TimeOnly(13, 30), endTime: new TimeOnly(14, 30))
         },
         {
-            CreateCorrectBranchWithWorkingDays(),
-            CreateCorrectWorkingHours(new TimeOnly(0, 30), new TimeOnly(2, 30))
+            CommonFactory.CreateBranchWithSchedule(),
+            CommonFactory.CreateWorkingHours(startTime: new TimeOnly(0, 30), endTime: new TimeOnly(2, 30))
         } // just correct value
      };
 
@@ -90,7 +81,7 @@ public class BranchTest
     // Add Working Days
     [Theory]
     [MemberData(nameof(InvalidWorkingHoursInputs))]
-    public void AddWorkingDayWithOverlaps(Branch branch, WorkingHours workingHours)
+    public void AddWorkingDayWithOverlaps(Branch branch, WorkingSchedule workingHours)
     {
         var result = branch.AddWorkingHours(workingHours);
         CommonTests.CheckSingleError(result, ErrorType.Conflict);
@@ -98,7 +89,7 @@ public class BranchTest
 
     [Theory]
     [MemberData(nameof(CorrectWorkingHoursInputs))]
-    public void AddWorkingDay_ShouldReturnSuccess(Branch branch, WorkingHours workingHours)
+    public void AddWorkingDay_ShouldReturnSuccess(Branch branch, WorkingSchedule workingHours)
     {
         var result = branch.AddWorkingHours(workingHours);
         CommonTests.CheckSuccess(result);

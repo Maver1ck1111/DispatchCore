@@ -9,7 +9,7 @@ public class Resource : BaseEntity
     private ResourceType _type;
     private Guid _branchId;
     private readonly List<NonWorkingDayTime> _nonWorkingDates = new();
-    private readonly List<Service> _services = new();
+    private readonly List<Guid> _servicesIds = new();
     
     private Resource(
         Guid id,
@@ -17,7 +17,7 @@ public class Resource : BaseEntity
         ResourceType type,
         Guid branchId)
     {
-        _id = id;
+        Id = id;
         _name = name;
         _type = type;
         _branchId = branchId;
@@ -31,6 +31,10 @@ public class Resource : BaseEntity
             .ToResult(() => new Resource(Guid.NewGuid(), name, type, branchId));
     }
 
+    public bool IsReleatedToService(Guid serviceId) => _servicesIds.Any(x => x == serviceId);
+
+    public void AddRelatedServcie(Guid serviceId) => _servicesIds.Add(serviceId);
+
     public Result AddNonWorkingDayTime(NonWorkingDayTime period)
     {
         if (OverlapsWith(period))
@@ -40,7 +44,7 @@ public class Resource : BaseEntity
         return Result.Success();
     }
 
-    public bool IsAvailable(DateTime dateTime, TimeSpan forhowLong)
+    public bool IsNotOnTimeOff(DateTime dateTime, TimeSpan forhowLong)
     {
         var endDateTime = dateTime.Add(forhowLong);
         

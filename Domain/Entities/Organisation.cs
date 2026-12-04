@@ -15,7 +15,7 @@ public class Organisation : BaseEntity
           Status status
         )
     {
-        _id = id;
+        Id = id;
         _name = name;
         _slug = slug;
         _status = status;

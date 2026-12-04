@@ -15,7 +15,7 @@ public class Booking : BaseEntity
         DateTime dateTime
     )
     {
-        _id = id;
+        Id = id;
         _branchId = branchId;
         _serviceId = serviceId;
         _resourceId = resourceId;

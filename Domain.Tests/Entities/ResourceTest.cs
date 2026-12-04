@@ -8,18 +8,7 @@ namespace Domain.Tests.Entities;
 
 public class ResourceTest
 {
-    private static Resource CreateCorrectResourceWithNonWorkingDays()
-    {
-        var resource = Resource.Create("test", ResourceType.Human, Guid.NewGuid()).Value!;
-        resource.AddNonWorkingDayTime(CreateCorrectNonWorkingDateTime(
-            new DateTime(new DateOnly(2026, 12, 1), new TimeOnly(10, 30)),
-            new DateTime(new DateOnly(2026, 12, 3), new TimeOnly(10, 30))));
 
-        return resource;
-    }
-
-    private static NonWorkingDayTime CreateCorrectNonWorkingDateTime(DateTime start, DateTime end) => NonWorkingDayTime.Create(start, end).Value!;
-    
     public static TheoryData<string, ResourceType, Guid> InvalidResorcesInputs => new()
     {
         { "test", ResourceType.Human, Guid.Empty },
@@ -29,29 +18,29 @@ public class ResourceTest
     public static TheoryData<Resource, NonWorkingDayTime> InvalidNonWorkingDayTimesInputs => new()
     {
         {
-            CreateCorrectResourceWithNonWorkingDays(),
-            CreateCorrectNonWorkingDateTime(
+            CommonFactory.CreateResourceWithNonWorkingDays(),
+            CommonFactory.CreateNonWorkingDateTime(
                     new DateTime(new DateOnly(2026, 11, 30), new TimeOnly(10, 30)),
                     new DateTime(new DateOnly(2026, 12, 2), new TimeOnly(10, 30))
             )
         }, // Non working day with left overlap
         {
-            CreateCorrectResourceWithNonWorkingDays(),
-            CreateCorrectNonWorkingDateTime(
+            CommonFactory.CreateResourceWithNonWorkingDays(),
+            CommonFactory.CreateNonWorkingDateTime(
                     new DateTime(new DateOnly(2026, 12, 2), new TimeOnly(10, 30)),
                     new DateTime(new DateOnly(2026, 12, 4), new TimeOnly(10, 30))
             )
         }, // Non working day with right overlap
         {
-            CreateCorrectResourceWithNonWorkingDays(),
-            CreateCorrectNonWorkingDateTime(
+            CommonFactory.CreateResourceWithNonWorkingDays(),
+            CommonFactory.CreateNonWorkingDateTime(
                     new DateTime(new DateOnly(2026, 11, 30), new TimeOnly(10, 30)),
                     new DateTime(new DateOnly(2026, 12, 4), new TimeOnly(10, 30))
             )
         }, // Non working day on top another record
         {
-            CreateCorrectResourceWithNonWorkingDays(),
-            CreateCorrectNonWorkingDateTime(
+            CommonFactory.CreateResourceWithNonWorkingDays(),
+            CommonFactory.CreateNonWorkingDateTime(
                     new DateTime(new DateOnly(2026, 12, 2), new TimeOnly(10, 30)),
                     new DateTime(new DateOnly(2026, 12, 2), new TimeOnly(11, 30))
             )
@@ -62,22 +51,22 @@ public class ResourceTest
     public static TheoryData<Resource, NonWorkingDayTime> CorrectNonWorkingDayTimesInputs => new()
     {
         {
-            CreateCorrectResourceWithNonWorkingDays(),
-            CreateCorrectNonWorkingDateTime(
+            CommonFactory.CreateResourceWithNonWorkingDays(),
+            CommonFactory.CreateNonWorkingDateTime(
                     new DateTime(new DateOnly(2026, 11, 30), new TimeOnly(10, 30)),
                     new DateTime(new DateOnly(2026, 12, 1), new TimeOnly(10, 30))
             )
         }, 
         {
-            CreateCorrectResourceWithNonWorkingDays(),
-            CreateCorrectNonWorkingDateTime(
+            CommonFactory.CreateResourceWithNonWorkingDays(),
+            CommonFactory.CreateNonWorkingDateTime(
                     new DateTime(new DateOnly(2026, 12, 3), new TimeOnly(10, 30)),
                     new DateTime(new DateOnly(2026, 12, 5), new TimeOnly(10, 30))
             )
         },
         {
-            CreateCorrectResourceWithNonWorkingDays(),
-            CreateCorrectNonWorkingDateTime(
+            CommonFactory.CreateResourceWithNonWorkingDays(),
+            CommonFactory.CreateNonWorkingDateTime(
                     new DateTime(new DateOnly(2026, 11, 3), new TimeOnly(10, 30)),
                     new DateTime(new DateOnly(2026, 11, 5), new TimeOnly(10, 30))
             )
@@ -87,22 +76,22 @@ public class ResourceTest
     public static TheoryData<Resource, DateTime, TimeSpan> InccorectValuesForCheckingIsAvailableInputs => new()
     {
         {
-            CreateCorrectResourceWithNonWorkingDays(), 
+            CommonFactory.CreateResourceWithNonWorkingDays(),
              new DateTime(new DateOnly(2026,12,1), new TimeOnly(10, 0)),
              new TimeSpan(1, 0, 0)
         },
         {
-            CreateCorrectResourceWithNonWorkingDays(),
+            CommonFactory.CreateResourceWithNonWorkingDays(),
             new DateTime(new DateOnly(2026,11,30), new TimeOnly(10, 0)),
             new TimeSpan(30, 1, 0, 0)
         },
         {
-            CreateCorrectResourceWithNonWorkingDays(),
+            CommonFactory.CreateResourceWithNonWorkingDays(),
             new DateTime(new DateOnly(2026,12,3), new TimeOnly(10, 0)),
             new TimeSpan(1, 0, 0)
         },
         {
-            CreateCorrectResourceWithNonWorkingDays(),
+            CommonFactory.CreateResourceWithNonWorkingDays(),
             new DateTime(new DateOnly(2026,12,2), new TimeOnly(10, 0)),
             new TimeSpan(1, 0, 0)
         },
@@ -111,12 +100,12 @@ public class ResourceTest
     public static TheoryData<Resource, DateTime, TimeSpan> CorrectValuesForCheckingIsAvailableInputs => new()
     {
         {
-            CreateCorrectResourceWithNonWorkingDays(),
+            CommonFactory.CreateResourceWithNonWorkingDays(),
             new DateTime(new DateOnly(2026,12,5), new TimeOnly(10, 0)),
             new TimeSpan(1, 0, 0)
         },
         {
-            CreateCorrectResourceWithNonWorkingDays(),
+            CommonFactory.CreateResourceWithNonWorkingDays(),
             new DateTime(new DateOnly(2026,12,4), new TimeOnly(10, 0)),
             new TimeSpan(1, 0, 0)
         }
@@ -166,7 +155,7 @@ public class ResourceTest
     [MemberData(nameof(InccorectValuesForCheckingIsAvailableInputs))]
     public void CheckIsAvailableNethodWithIncorrectValues(Resource resource, DateTime start, TimeSpan forHowLong)
     {        
-        var result = resource.IsAvailable(start, forHowLong);
+        var result = resource.IsNotOnTimeOff(start, forHowLong);
         result.Should().Be(false);
     }
     
@@ -174,7 +163,7 @@ public class ResourceTest
     [MemberData(nameof(CorrectValuesForCheckingIsAvailableInputs))]
     public void CheckIsAvailableNethodWithCorrectValues(Resource resource, DateTime start, TimeSpan forHowLong)
     {        
-        var result = resource.IsAvailable(start, forHowLong);
+        var result = resource.IsNotOnTimeOff(start, forHowLong);
         result.Should().Be(true);
     }
 }

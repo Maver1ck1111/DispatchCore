@@ -6,13 +6,15 @@ public class Booking : BaseEntity
     private Guid _serviceId;
     private Guid? _resourceId;
     private DateTime _dateTime;
-    
+    private TimeSpan _duration;
+
     private Booking(
         Guid id,
         Guid branchId,
         Guid serviceId,
         Guid? resourceId,
-        DateTime dateTime
+        DateTime dateTime,
+        TimeSpan duration
     )
     {
         Id = id;
@@ -20,15 +22,27 @@ public class Booking : BaseEntity
         _serviceId = serviceId;
         _resourceId = resourceId;
         _dateTime = dateTime;
+        _duration = duration;
     }
 
-    public static Result<Booking> Create(Guid branchId, Guid serviceId, DateTime dateTime, Guid? resourceId = null)
+    public static Result<Booking> Create(Guid branchId, Guid serviceId, DateTime dateTime, TimeSpan duration, Guid? resourceId = null)
     {
         return new ValidationBuilder()
             .NotEmpty(branchId, nameof(branchId))
             .NotEmpty(serviceId, nameof(serviceId))
             .Ensure(dateTime > DateTime.Now, "Date cannot be less than now")
+            .Ensure(duration > TimeSpan.Zero, "Cannot book service without correct duration")
             .Ensure(resourceId == null || resourceId != Guid.Empty, "Resource id cannot be empty")
-            .ToResult(() => new Booking(Guid.NewGuid(), branchId, serviceId, resourceId, dateTime));
+            .ToResult(() => new Booking(Guid.NewGuid(), branchId, serviceId, resourceId, dateTime, duration));
+    }
+
+    public bool IsActive()
+    {
+        return true;
+    }
+
+    public bool OverlapsWith(DateTime when, TimeSpan duration)
+    {
+        return _dateTime < when + duration && when < _dateTime + _duration;
     }
 }

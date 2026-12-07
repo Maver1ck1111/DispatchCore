@@ -20,65 +20,65 @@ public class DispatchServiceTest
             resource.AddNonWorkingDayTime(nonWorkingDayTime);
         return resource;
     }
-    
-    private static DispatchContext CreateCorrectDispatchContext(Status? status = null)
+
+    private static ManualDispatchContext CreateCorrectManualDispatchContext(Status? status = null)
     {
         var branch = CommonFactory.CreateBranch(status: status);
         branch.AddWorkingHours(CommonFactory.CreateWorkingHours(DayOfWeek.Friday, new TimeOnly(0, 0), new TimeOnly(23, 00)));
         var service = CommonFactory.CreateService(branchId: branch.Id);
 
         var resource = CreateResourceWithConnections(branchId: branch.Id, serviceId: service.Id);
-        
+
         var resources = new List<Resource>
         {
             resource
         };
-        
+
         var when = new DateTime(new DateOnly(2029, 12, 7), new TimeOnly(10, 30)); // Friday
 
-        return new DispatchContext(branch, resources, service, when);
+        return new ManualDispatchContext(branch, resources, service, when);
     }
 
-    private static DispatchContext CorrectDispatchContext = CreateCorrectDispatchContext();
-    
-    public static TheoryData<DispatchContext, string> InvalidDispatchContext => new()
+    private static ManualDispatchContext CorrectManualDispatchContext = CreateCorrectManualDispatchContext();
+
+    public static TheoryData<ManualDispatchContext, string> InvalidManualDispatchContext => new()
     {
         {
-            CreateCorrectDispatchContext(Status.Suspended),
+            CreateCorrectManualDispatchContext(Status.Suspended),
             "Branch is suspended"
         },
         {
-            CorrectDispatchContext with
+            CorrectManualDispatchContext with
             {
                 Service = CommonFactory.CreateService(branchId:  Guid.NewGuid())
             },
             "Service is not related to the branch"
         },
         {
-            CorrectDispatchContext with
+            CorrectManualDispatchContext with
             {
                 Resources = new List<Resource>
                 {
-                    CommonFactory.CreateResource(branchId: CorrectDispatchContext.Branch.Id)
+                    CommonFactory.CreateResource(branchId: CorrectManualDispatchContext.Branch.Id)
                 }
             },
             "Service is not releated to any resoures"
         },
         {
-            CorrectDispatchContext with
+            CorrectManualDispatchContext with
             {
                 When = new DateTime(2028, 12,11)
             },
             "Can not book a service in non working hours"
         }, // Trying to book in non working day for branch
         {
-            CorrectDispatchContext with
+            CorrectManualDispatchContext with
             {
                 Resources = new List<Resource>
                 {
                     CreateResourceWithConnections(
-                        branchId: CorrectDispatchContext.Branch.Id,
-                        serviceId: CorrectDispatchContext.Service.Id,
+                        branchId: CorrectManualDispatchContext.Branch.Id,
+                        serviceId: CorrectManualDispatchContext.Service.Id,
                         nonWorkingDayTime: CommonFactory.CreateNonWorkingDateTime(
                             start: new DateTime(new DateOnly(2029, 12, 6), new TimeOnly(10, 30)),
                             end: new DateTime(new DateOnly(2029, 12, 8), new TimeOnly(10, 30))))
@@ -89,18 +89,95 @@ public class DispatchServiceTest
     };
 
     [Theory]
-    [MemberData(nameof(InvalidDispatchContext))]
-    public void DispatchBookingWithConglictErrors(DispatchContext context, string errorText)
-    {        
-        var result = DispatchService.Dispatch(context);
+    [MemberData(nameof(InvalidManualDispatchContext))]
+    public void ManualDispatchBookingWithConglictErrors(ManualDispatchContext context, string errorText)
+    {
+        var result = DispatchService.ManualDispatch(context);
 
         CommonTests.CheckSingleError(result, ErrorType.Conflict, errorText);
     }
 
     [Fact]
-    public void BookService_ShouldReturnSucess()
+    public void ManualBookService_ShouldReturnSucess()
     {
-        var result = DispatchService.Dispatch(CreateCorrectDispatchContext());
+        var result = DispatchService.ManualDispatch(CreateCorrectManualDispatchContext());
+
+        CommonTests.CheckSuccess(result);
+    }
+
+    private static ExplicitDispatchContext CreateCorrectExplicitDispatchContext(Status? status = null)
+    {
+        var branch = CommonFactory.CreateBranch(status: status);
+        branch.AddWorkingHours(CommonFactory.CreateWorkingHours(DayOfWeek.Friday, new TimeOnly(0, 0), new TimeOnly(23, 00)));
+        var service = CommonFactory.CreateService(branchId: branch.Id);
+
+        var resource = CreateResourceWithConnections(branchId: branch.Id, serviceId: service.Id);
+
+        var bookings = new List<Booking>
+        {
+            CommonFactory.CreateBooking(
+                dateTime: new DateTime(new DateOnly(2029, 12, 7), new TimeOnly(10, 0)),
+                duration: new TimeSpan(1,0,0))
+        };
+
+        var when = new DateTime(new DateOnly(2029, 12, 7), new TimeOnly(13, 30)); // Friday
+
+        return new ExplicitDispatchContext(branch, service, bookings, resource, when);
+    }
+
+    private static ExplicitDispatchContext CorrectExplicitDispatch = CreateCorrectExplicitDispatchContext();
+
+    public static TheoryData<ExplicitDispatchContext, string> InvalidExplicitDispatchContext => new()
+    {
+        {
+            CreateCorrectExplicitDispatchContext(Status.Suspended),
+            "Cannot book with suspended branch"
+        }, // cannot book with suspended branch
+        {
+            CorrectExplicitDispatch with
+            {
+                Service = CommonFactory.CreateService(branchId:  Guid.NewGuid())
+            },
+            "Service is not related to branch"
+        }, // cannot book with service is not releated to branch
+        {
+            CorrectExplicitDispatch with
+            {
+                Resource = CreateResourceWithConnections(
+                        branchId: CorrectExplicitDispatch.Branch.Id,
+                        serviceId: CorrectExplicitDispatch.Service.Id,
+                        nonWorkingDayTime: CommonFactory.CreateNonWorkingDateTime(
+                            start: new DateTime(new DateOnly(2029, 12, 6), new TimeOnly(10, 30)),
+                            end: new DateTime(new DateOnly(2029, 12, 8), new TimeOnly(10, 30))))
+            }, "Cannot book service on not working days"
+        }, // cannot book in non working resource time
+        {
+            CorrectExplicitDispatch with
+            {
+                Resource = CommonFactory.CreateResource(branchId: CorrectExplicitDispatch.Branch.Id)
+            }, "Resource is not related to service"
+        }, // service is not related to resource
+        {
+            CorrectExplicitDispatch with
+            {
+                When = new DateTime(new DateOnly(2029, 12, 7), new TimeOnly(9, 30)),
+            }, "Cannot book for this resource, because it is already taken"
+        } // cannot book with another active booking in the same time
+    };
+
+    [Theory]
+    [MemberData(nameof(InvalidExplicitDispatchContext))]
+    public void ExplicitDispatchBookingWithConglictErrors(ExplicitDispatchContext context, string errorText)
+    {
+        var result = DispatchService.ExplicitDispatch(context);
+
+        CommonTests.CheckSingleError(result, ErrorType.Conflict, errorText);
+    }
+
+    [Fact]
+    public void ExplicitBookService_ShouldReturnSucess()
+    {
+        var result = DispatchService.ExplicitDispatch(CorrectExplicitDispatch);
 
         CommonTests.CheckSuccess(result);
     }

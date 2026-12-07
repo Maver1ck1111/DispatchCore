@@ -5,11 +5,13 @@ namespace Domain.Services.DispatchStrategies;
 
 public class MinimalGapDispatchStrategy : IDispatchStrategy
 {
-    public Resource? SelectResource(
-        IReadOnlyList<Resource> availableResources,
-        IReadOnlyList<Booking> existingBookings,
-        DateTime when, TimeSpan duration)
+    public Resource? SelectResource(DispatchStrategyContext context)
     {
+        var availableResources = context.AvailableResources;
+        var existingBookings = context.ExistingBookings;
+        var when = context.When;
+        var duration = context.Duration;
+
         List<(Resource, TimeSpan)> minimalGapForResource = new();
 
         foreach (var resource in availableResources)

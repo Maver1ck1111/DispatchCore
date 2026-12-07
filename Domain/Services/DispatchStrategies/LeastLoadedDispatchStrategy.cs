@@ -3,13 +3,14 @@ using Domain.Services.Strategies;
 
 namespace Domain.Services.DispatchStrategies;
 
-internal class LeastLoadedDispatchStrategy : IDispatchStrategy
+public class LeastLoadedDispatchStrategy : IDispatchStrategy
 {
-    public Resource? SelectResource(
-        IReadOnlyList<Resource> availableResources,
-        IReadOnlyList<Booking> existingBookings,
-        DateTime when, TimeSpan duration)
+    public Resource? SelectResource(DispatchStrategyContext context)
     {
+        var availableResources = context.AvailableResources;
+        var existingBookings = context.ExistingBookings;
+        var when = context.When;
+
         List<(Resource, int)> bokkingCountForResource = new();
 
         foreach (var resource in availableResources)

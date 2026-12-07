@@ -1,12 +1,9 @@
 using Domain.Entities;
+using Domain.Services.DispatchStrategies;
 
 namespace Domain.Services.Strategies;
 
 public interface IDispatchStrategy
 {
-    Resource? SelectResource(
-        IReadOnlyList<Resource> availableResources,
-        IReadOnlyList<Booking> existingBookings,
-        DateTime when,
-        TimeSpan duration);
+    Resource? SelectResource(DispatchStrategyContext context);
 }

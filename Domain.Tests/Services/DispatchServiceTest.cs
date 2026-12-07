@@ -117,7 +117,8 @@ public class DispatchServiceTest
         {
             CommonFactory.CreateBooking(
                 dateTime: new DateTime(new DateOnly(2029, 12, 7), new TimeOnly(10, 0)),
-                duration: new TimeSpan(1,0,0))
+                duration: new TimeSpan(1,0,0),
+                resorceId: resource.Id)
         };
 
         var when = new DateTime(new DateOnly(2029, 12, 7), new TimeOnly(13, 30)); // Friday

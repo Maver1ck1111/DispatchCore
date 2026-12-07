@@ -65,16 +65,9 @@ public static class DispatchService
         if (!resource.IsNotOnTimeOff(when, duration))
             return Result<Booking>.Failed(Error.Conflict("Cannot book service on not working days"));
 
-        if (!IsAvailable(context.exictingBookings, when, duration))
+        if (!AvailabilityService.IsAvailable(context.exictingBookings, resourceId, when, duration))
             return Result<Booking>.Failed(Error.Conflict("Cannot book for this resource, because it is already taken"));
 
         return Booking.Create(branchId, serviceId, when, duration, resourceId);
-    }
-
-    private static bool IsAvailable(IReadOnlyList<Booking> booking, DateTime when, TimeSpan duration)
-    {
-        return !booking.Any(b =>
-            b.IsActive() &&
-            b.OverlapsWith(when, duration));
     }
 }

@@ -10,7 +10,7 @@ public class Resource : BaseEntity
     private Guid _branchId;
     private readonly List<NonWorkingDayTime> _nonWorkingDates = new();
     private readonly List<Guid> _servicesIds = new();
-    
+
     private Resource(
         Guid id,
         string name,
@@ -47,12 +47,12 @@ public class Resource : BaseEntity
     public bool IsNotOnTimeOff(DateTime dateTime, TimeSpan forhowLong)
     {
         var endDateTime = dateTime.Add(forhowLong);
-        
+
         return !_nonWorkingDates.Any(x =>
             x.StartDateTime < endDateTime &&
             dateTime < x.EndDateTime);
     }
-    
+
     private bool OverlapsWith(NonWorkingDayTime period)
     {
         int overlapsCount = _nonWorkingDates

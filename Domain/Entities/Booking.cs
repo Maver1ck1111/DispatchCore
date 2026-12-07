@@ -41,8 +41,14 @@ public class Booking : BaseEntity
         return true;
     }
 
+    public DateTime GetDateTime() => _dateTime;
+
+    public TimeSpan GetDuration() => _duration;
+
     public bool OverlapsWith(DateTime when, TimeSpan duration)
     {
         return _dateTime < when + duration && when < _dateTime + _duration;
     }
+
+    public Guid? GetResorceId() => _resourceId;
 }

@@ -28,12 +28,19 @@ public static class CommonFactory
         return resource;
     }
 
-    public static Service CreateService(string? name = null, Money? money = null, TimeSpan? duration = null, Guid? branchId = null) =>
+    public static Service CreateService(
+        string? name = null,
+        Money? money = null,
+        TimeSpan? duration = null,
+        Guid? branchId = null,
+        DispatchPolicy? dispatchPolicy = null) =>
+
         Service.Create(
             name ?? "test",
             money ?? Money.Create(10, Currency.UAH).Value!,
             duration ?? new TimeSpan(1, 0, 0),
-            branchId ?? Guid.NewGuid()).Value!;
+            branchId ?? Guid.NewGuid(),
+            dispatchPolicy ?? DispatchPolicy.Manual()).Value!;
 
     public static Branch CreateBranchWithSchedule(WorkingSchedule? workingSchedule = null)
     {

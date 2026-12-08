@@ -109,7 +109,7 @@ public class DispatchServiceTest
     {
         var branch = CommonFactory.CreateBranch(status: status);
         branch.AddWorkingHours(CommonFactory.CreateWorkingHours(DayOfWeek.Friday, new TimeOnly(0, 0), new TimeOnly(23, 00)));
-        var service = CommonFactory.CreateService(branchId: branch.Id);
+        var service = CommonFactory.CreateService(branchId: branch.Id, dispatchPolicy: DispatchPolicy.ExplicitOnly());
 
         var resource = CreateResourceWithConnections(branchId: branch.Id, serviceId: service.Id);
 
@@ -137,7 +137,7 @@ public class DispatchServiceTest
         {
             CorrectExplicitDispatch with
             {
-                Service = CommonFactory.CreateService(branchId:  Guid.NewGuid())
+                Service = CommonFactory.CreateService(branchId:  Guid.NewGuid(), dispatchPolicy: DispatchPolicy.ExplicitOnly())
             },
             "Service is not related to the branch"
         }, // cannot book with service is not releated to branch

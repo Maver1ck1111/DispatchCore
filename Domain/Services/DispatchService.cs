@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Factories;
 using Domain.Services.Context;
 using Domain.Services.DispatchStrategies;
@@ -9,8 +10,12 @@ public static class DispatchService
 {
     public static Result<Booking> ManualDispatch(ManualDispatchContext context)
     {
-        var branch = context.Branch;
         var service = context.Service;
+
+        if (service.GetDispatchType() != DispatchType.Manual)
+            return Result<Booking>.Failed(Error.Validation("Service dispatch type is not manual"));
+
+        var branch = context.Branch;
         var when = context.When;
         var resources = context.Resources;
 
@@ -34,8 +39,12 @@ public static class DispatchService
 
     public static Result<Booking> ExplicitDispatch(ExplicitDispatchContext context)
     {
-        var branch = context.Branch;
         var service = context.Service;
+
+        if (service.GetDispatchType() != DispatchType.Explicit)
+            return Result<Booking>.Failed(Error.Validation("Service dispatch type is not explicit"));
+
+        var branch = context.Branch;
         var resource = context.Resource;
         var when = context.When;
 
@@ -64,8 +73,12 @@ public static class DispatchService
 
     public static Result<Booking> StrategyDispatch(StrategyDispatchContext context)
     {
-        var branch = context.Branch;
         var service = context.Service;
+
+        if (service.GetDispatchType() != DispatchType.AutoAssign)
+            return Result<Booking>.Failed(Error.Validation("Service dispatch type is not strategy"));
+
+        var branch = context.Branch;
         var when = context.When;
         var duration = context.Duration;
         var resources = context.Resources;
@@ -89,7 +102,7 @@ public static class DispatchService
         filteredResources = filteredResources.Where(x =>
             AvailabilityService.IsAvailable(exictingBookings, x.Id, when, duration)).ToList();
 
-        var strategy = StrategiesFactory.CreateStrategy(context.StrategyType);
+        var strategy = StrategiesFactory.CreateStrategy(service.GetStrategyType()!.Value);
 
         var resource = strategy.SelectResource(new DispatchStrategyContext(filteredResources, exictingBookings, when, duration));
 

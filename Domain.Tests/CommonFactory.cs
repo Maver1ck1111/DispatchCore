@@ -43,12 +43,12 @@ public static class CommonFactory
         return branch;
     }
 
-    public static Booking CreateBooking(Guid? branchId = null, Guid? serviceId = null, DateTime? dateTime = null, TimeSpan? duration = null, Guid? resorceId = null)
+    public static Booking CreateBooking(Guid? branchId = null, Guid? serviceId = null, DateTime? dateTime = null, TimeSpan? duration = null, Guid? resourceId = null)
         => Booking.Create(
             branchId ?? Guid.NewGuid(),
             serviceId ?? Guid.NewGuid(),
-            dateTime ?? new DateTime(new DateOnly(2026, 12, 1), new TimeOnly(10, 30)),
+            dateTime ?? new DateTime(new DateOnly(2039, 12, 1), new TimeOnly(10, 30)),
             duration ?? new TimeSpan(10, 30, 0),
-            resorceId
+            resourceId
             ).Value!;
 }

@@ -19,15 +19,15 @@ public class DispatchStrategiesTest
         var bookings = new List<Booking>
         {
             CommonFactory.CreateBooking(
-                resorceId: resources[0].Id,
+                resourceId: resources[0].Id,
                 dateTime: new DateTime(new DateOnly(2050, 12, 7), new TimeOnly(10, 0))),
 
             CommonFactory.CreateBooking(
-                resorceId: resources[0].Id,
+                resourceId: resources[0].Id,
                 dateTime: new DateTime(new DateOnly(2050, 12, 7), new TimeOnly(12, 0))),
 
             CommonFactory.CreateBooking(
-                resorceId: resources[1].Id,
+                resourceId: resources[1].Id,
                 dateTime: new DateTime(new DateOnly(2050, 12, 7), new TimeOnly(13, 0)),
                 duration: new TimeSpan(0,10,0))
         };

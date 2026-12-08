@@ -45,7 +45,7 @@ public class DispatchServiceTest
     {
         {
             CreateCorrectManualDispatchContext(Status.Suspended),
-            "Branch is suspended"
+            "Cannot book with suspended branch"
         },
         {
             CorrectManualDispatchContext with
@@ -139,7 +139,7 @@ public class DispatchServiceTest
             {
                 Service = CommonFactory.CreateService(branchId:  Guid.NewGuid())
             },
-            "Service is not related to branch"
+            "Service is not related to the branch"
         }, // cannot book with service is not releated to branch
         {
             CorrectExplicitDispatch with

@@ -132,7 +132,9 @@ public static class DispatchService
         if (!branch.IsActive())
             return Result<Booking>.Failed(Error.Conflict("Cannot book with suspended branch"));
 
-        if (!branch.IsWorking(when, duration))
+        var isOpen = service.IsAllowMultiDay() ? branch.IsOpenAtDateTime(when) : branch.IsOpenDuring(when, duration);
+
+        if (!isOpen)
             return Result<Booking>.Failed(Error.Conflict("Can not book a service in non working hours"));
 
         return Result.Success();

@@ -33,14 +33,16 @@ public static class CommonFactory
         Money? money = null,
         TimeSpan? duration = null,
         Guid? branchId = null,
-        DispatchPolicy? dispatchPolicy = null) =>
+        DispatchPolicy? dispatchPolicy = null,
+        bool? allowMultiDay = null) =>
 
         Service.Create(
             name ?? "test",
             money ?? Money.Create(10, Currency.UAH).Value!,
             duration ?? new TimeSpan(1, 0, 0),
             branchId ?? Guid.NewGuid(),
-            dispatchPolicy ?? DispatchPolicy.Manual()).Value!;
+            dispatchPolicy ?? DispatchPolicy.Manual(),
+            allowMultiDay ?? false).Value!;
 
     public static Branch CreateBranchWithSchedule(WorkingSchedule? workingSchedule = null)
     {

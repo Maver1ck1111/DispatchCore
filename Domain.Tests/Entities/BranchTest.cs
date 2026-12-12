@@ -1,6 +1,8 @@
 using Domain.Enums;
 using Domain.ValueObjects;
 
+using FluentAssertions;
+
 namespace Domain.Tests.Entities;
 
 public class BranchTest
@@ -93,5 +95,46 @@ public class BranchTest
     {
         var result = branch.AddWorkingHours(workingHours);
         CommonTests.CheckSuccess(result);
+    }
+
+    //Is open during
+    public static TheoryData<Branch, DateTime, TimeSpan> IncorrectDates => new()
+    {
+        {
+            CommonFactory.CreateBranchWithSchedule(),
+            new DateTime(new DateOnly(2038, 1, 4), new TimeOnly(9, 30)),
+            new TimeSpan(2,0,0)
+        }, //left overlap
+        {
+            CommonFactory.CreateBranchWithSchedule(),
+            new DateTime(new DateOnly(2038, 1, 4), new TimeOnly(14, 30)),
+            new TimeSpan(2,0,0)
+        }, //right overlap
+        {
+            CommonFactory.CreateBranchWithSchedule(),
+            new DateTime(new DateOnly(2038, 1, 4), new TimeOnly(8, 30)),
+            new TimeSpan(10,0,0)
+        } // Over all schedule
+    };
+
+    [Theory]
+    [MemberData(nameof(IncorrectDates))]
+    public void CheckIsWorkingDuring_ShouldReturnFalse(Branch branch, DateTime date, TimeSpan duratiion)
+    {
+        var result = branch.IsOpenDuring(date, duratiion);
+
+        result.Should().BeFalse();
+    }
+
+    [Fact]
+    public void CheckIsWorkingDuring_ShouldReturnTrue()
+    {
+        var branch = CommonFactory.CreateBranchWithSchedule();
+
+        var result = branch.IsOpenDuring(
+            new DateTime(new DateOnly(2038, 1, 4), new TimeOnly(11, 30)), 
+            new TimeSpan(0, 30, 0));
+
+        result.Should().BeTrue();
     }
 }

@@ -53,6 +53,35 @@ public class Resource : BaseEntity
             dateTime < x.EndDateTime);
     }
 
+    public List<(DateTime Start, DateTime End)> GetFreeSlots(
+        DateTime shiftStart,
+        DateTime shiftEnd,
+        IEnumerable<(DateTime Start, DateTime End)>? externalBlocks = null)
+    {
+        var allBlocks = _nonWorkingDates
+            .Select(x => (Start: x.StartDateTime, End: x.EndDateTime))
+            .Concat(externalBlocks ?? [])
+            .Where(x => x.Start < shiftEnd && shiftStart < x.End)
+            .OrderBy(x => x.Start);
+
+        var freeSlots = new List<(DateTime Start, DateTime End)>();
+        var current = shiftStart;
+
+        foreach (var block in allBlocks)
+        {
+            if (block.Start > current)
+                freeSlots.Add((current, block.Start));
+
+            if (block.End > current)
+                current = block.End;
+        }
+
+        if (current < shiftEnd)
+            freeSlots.Add((current, shiftEnd));
+
+        return freeSlots;
+    }
+
     private bool OverlapsWith(NonWorkingDayTime period)
     {
         int overlapsCount = _nonWorkingDates

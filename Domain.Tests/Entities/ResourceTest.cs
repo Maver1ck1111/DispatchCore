@@ -56,7 +56,7 @@ public class ResourceTest
                     new DateTime(new DateOnly(2026, 11, 30), new TimeOnly(10, 30)),
                     new DateTime(new DateOnly(2026, 12, 1), new TimeOnly(10, 30))
             )
-        }, 
+        },
         {
             CommonFactory.CreateResourceWithNonWorkingDays(),
             CommonFactory.CreateNonWorkingDateTime(
@@ -110,7 +110,7 @@ public class ResourceTest
             new TimeSpan(1, 0, 0)
         }
     };
-    
+
     [Theory]
     [MemberData(nameof(InvalidResorcesInputs))]
     public void CreateResourceWithSingleErrors(string name, ResourceType type, Guid branchId)
@@ -118,7 +118,7 @@ public class ResourceTest
         var result = Resource.Create(name, type, branchId);
         CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
-    
+
     [Fact]
     public void CreateResourceWithEmptyValues_ShouldReturnValidationErrors()
     {
@@ -126,7 +126,7 @@ public class ResourceTest
 
         CommonTests.CheckMiltpleErrors(result, 2, ErrorType.Validation);
     }
-    
+
     [Fact]
     public void CreateResource_ShouldReturnSuccess()
     {
@@ -134,7 +134,7 @@ public class ResourceTest
 
         CommonTests.CheckSuccess(result);
     }
-    
+
     [Theory]
     [MemberData(nameof(InvalidNonWorkingDayTimesInputs))]
     public void AddNonWorkingDaysWitnInccorrectInputs(Resource resource, NonWorkingDayTime nonWorkingDayTime)
@@ -142,7 +142,7 @@ public class ResourceTest
         var result = resource.AddNonWorkingDayTime(nonWorkingDayTime);
         CommonTests.CheckSingleError(result, ErrorType.Conflict);
     }
-    
+
     [Theory]
     [MemberData(nameof(CorrectNonWorkingDayTimesInputs))]
     public void AddNonWorkingDaysWitnCorrectInputs(Resource resource, NonWorkingDayTime nonWorkingDayTime)
@@ -154,16 +154,169 @@ public class ResourceTest
     [Theory]
     [MemberData(nameof(InccorectValuesForCheckingIsAvailableInputs))]
     public void CheckIsAvailableNethodWithIncorrectValues(Resource resource, DateTime start, TimeSpan forHowLong)
-    {        
+    {
         var result = resource.IsNotOnTimeOff(start, forHowLong);
         result.Should().Be(false);
     }
-    
+
     [Theory]
     [MemberData(nameof(CorrectValuesForCheckingIsAvailableInputs))]
     public void CheckIsAvailableNethodWithCorrectValues(Resource resource, DateTime start, TimeSpan forHowLong)
-    {        
+    {
         var result = resource.IsNotOnTimeOff(start, forHowLong);
         result.Should().Be(true);
+    }
+
+    //Get free slots
+    public static TheoryData<DateTime, DateTime, IEnumerable<(DateTime, DateTime)>, IEnumerable<(DateTime, DateTime)>> GetFreeSlots => new()
+    {
+        {
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0)),
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(11, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(12, 0)))
+            },
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(11, 0))),
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(12, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0)))
+            }
+        }, // time off in the middle of working shift
+        {
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0)),
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(9, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(12, 0)))
+            },
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(12, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0))),
+            }
+        }, // time off with left overlap
+        {
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0)),
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(15, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(19, 0)))
+            },
+            new List<(DateTime, DateTime)>()
+            {
+                 (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+                 new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(15, 0))),
+            }
+        }, // time off with right overlap
+        {
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0)),
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(9, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(19, 0)))
+            },
+            new List<(DateTime, DateTime)>()
+            {
+            }
+        }, // time off
+        {
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0)),
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(11, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(12, 0))),
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(13, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(14, 0)))
+            },
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(11, 0))),
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(12, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(13, 0))),
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(14, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0)))
+            }
+        }, // two time offs
+        {
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0)),
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(15, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0))),
+                (new DateTime(new DateOnly(2026, 12, 13), new TimeOnly(15, 0)),
+                new DateTime(new DateOnly(2026, 12, 13), new TimeOnly(17, 0)))
+            },
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(15, 0)))
+            }
+        }, // time off in next day, should inore it
+        {
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0)),
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(15, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(17, 0))),
+                (new DateTime(new DateOnly(2026, 12, 11), new TimeOnly(15, 0)),
+                new DateTime(new DateOnly(2026, 12, 11), new TimeOnly(17, 0)))
+            },
+            new List<(DateTime, DateTime)>()
+            {
+                (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+                new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(15, 0)))
+            }
+        }, // time off in previous day, should inore it
+    };
+
+    [Theory]
+    [MemberData(nameof(GetFreeSlots))]
+    public void CheckGetFreeSlots(
+        DateTime shiftStart,
+        DateTime shiftEnd,
+        IEnumerable<(DateTime, DateTime)> blocking,
+        IEnumerable<(DateTime, DateTime)> result)
+    {
+        var resource = CommonFactory.CreateResource();
+        var freeSlots = resource.GetFreeSlots(shiftStart, shiftEnd, blocking);
+
+        freeSlots.Should().BeEquivalentTo(result);
+    }
+
+    [Fact]
+    public void CheckGetFreeSlotsWithNonWorkingDayTime()
+    {
+        var resource = CommonFactory.CreateResource();
+        resource.AddNonWorkingDayTime(NonWorkingDayTime.Create(
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(13, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(14, 0))
+        ).Value!);
+
+        var result = resource.GetFreeSlots(
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(18, 0)),
+            null
+        );
+
+        var expectedResult = new List<(DateTime, DateTime)>()
+        {
+            (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(10, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(13, 0))),
+            (new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(14, 0)),
+            new DateTime(new DateOnly(2026, 12, 12), new TimeOnly(18, 0)))
+        };
+
+        result.Should().BeEquivalentTo(expectedResult);
     }
 }

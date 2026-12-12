@@ -6,4 +6,5 @@ public record DispatchStrategyContext(
     IReadOnlyList<Resource> AvailableResources,
     IReadOnlyList<Booking> ExistingBookings,
     DateTime When,
-    TimeSpan Duration);
+    TimeSpan Duration,
+    Branch? Branch = null);

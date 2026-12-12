@@ -4,5 +4,6 @@ public enum StrategyType
 {
     LeastLoaded,
     MostLoaded,
-    MinimalGap
+    MinimalGap,
+    Fastest
 }

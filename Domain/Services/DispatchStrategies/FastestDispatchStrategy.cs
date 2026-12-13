@@ -37,6 +37,11 @@ public class FastestDispatchStrategy : IDispatchStrategy
         var cursor = startDateTime;
         const int maxDaysToSearch = 365;
 
+        var blockingBookings = bookings
+            .Where(x => x.IsActive() && x.GetResorceId() == resource.Id)
+            .Select(x => (Start: x.GetDateTime(), End: x.GetDateTime() + x.GetDuration()))
+            .ToList();
+
         for (int day = 0; day < maxDaysToSearch; day++)
         {
             var dayShifts = branch.GetShiftsByDate(cursor);
@@ -50,11 +55,6 @@ public class FastestDispatchStrategy : IDispatchStrategy
                     continue;
 
                 var effectiveStart = cursor > shiftStart ? cursor : shiftStart;
-
-                var blockingBookings = bookings
-                    .Where(x => x.IsActive() && x.GetResorceId() == resource.Id)
-                    .Select(x => (Start: x.GetDateTime(), End: x.GetDateTime() + x.GetDuration()))
-                    .ToList();
 
                 var freeSlots = resource.GetFreeSlots(effectiveStart, shiftEnd, blockingBookings);
 

@@ -24,7 +24,7 @@ public static class DispatchService
 
         TimeSpan duration = service.GetDuration();
 
-        var validatedBranch = ValidateBookingBranch(service, branch, when, duration);
+        var validatedBranch = ValidateBranchAndService(service, branch, when, duration);
 
         if (validatedBranch.IsFailure)
             return Result<Booking>.Failed(validatedBranch.Errors);
@@ -54,7 +54,7 @@ public static class DispatchService
 
         TimeSpan duration = service.GetDuration();
 
-        var validatedBranch = ValidateBookingBranch(service, branch, when, duration);
+        var validatedBranch = ValidateBranchAndService(service, branch, when, duration);
 
         if (validatedBranch.IsFailure)
             return Result<Booking>.Failed(validatedBranch.Errors);
@@ -87,7 +87,7 @@ public static class DispatchService
         Guid branchId = branch.Id;
         Guid serviceId = service.Id;
 
-        var validatedBranch = ValidateBookingBranch(service, branch, when, duration);
+        var validatedBranch = ValidateBranchAndService(service, branch, when, duration);
 
         if (validatedBranch.IsFailure)
             return Result<Booking>.Failed(validatedBranch.Errors);
@@ -104,7 +104,7 @@ public static class DispatchService
 
         var strategy = StrategiesFactory.CreateStrategy(service.GetStrategyType()!.Value);
 
-        var resource = strategy.SelectResource(new DispatchStrategyContext(filteredResources, exictingBookings, when, duration));
+        var resource = strategy.SelectResource(new DispatchStrategyContext(filteredResources, exictingBookings, when, duration, branch));
 
         return resource is null
             ? Result<Booking>.Failed(Error.Conflict("Cannot assign a resource")) :
@@ -124,8 +124,11 @@ public static class DispatchService
         return Result<List<Resource>>.Success(availableResources);
     }
 
-    private static Result ValidateBookingBranch(Service service, Branch branch, DateTime when, TimeSpan duration)
+    private static Result ValidateBranchAndService(Service service, Branch branch, DateTime when, TimeSpan duration)
     {
+        if (!service.IsWithinWindow(when, DateTime.Now))
+            return Result<Booking>.Failed(Error.Conflict("Can not book because the date is too distant or too close"));
+
         if (!service.IsReleatedToBranch(branch.Id))
             return Result<Booking>.Failed(Error.Conflict("Service is not related to the branch"));
 

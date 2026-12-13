@@ -34,7 +34,8 @@ public static class CommonFactory
         TimeSpan? duration = null,
         Guid? branchId = null,
         DispatchPolicy? dispatchPolicy = null,
-        bool? allowMultiDay = null) =>
+        bool? allowMultiDay = null,
+        BookingWindow? bookingWindow = null) =>
 
         Service.Create(
             name ?? "test",
@@ -42,7 +43,8 @@ public static class CommonFactory
             duration ?? new TimeSpan(1, 0, 0),
             branchId ?? Guid.NewGuid(),
             dispatchPolicy ?? DispatchPolicy.Manual(),
-            allowMultiDay ?? false).Value!;
+            allowMultiDay ?? false,
+            bookingWindow ?? CreateBookingWindow()).Value!;
 
     public static Branch CreateBranchWithSchedule(WorkingSchedule? workingSchedule = null)
     {
@@ -60,4 +62,8 @@ public static class CommonFactory
             duration ?? new TimeSpan(10, 30, 0),
             resourceId
             ).Value!;
+
+    public static BookingWindow CreateBookingWindow(TimeSpan? minAdvancedTime = null, TimeSpan? maxAdvancedTime = null)
+        => BookingWindow.Create(minAdvancedTime ?? new TimeSpan(2, 0, 0),
+        maxAdvancedTime ?? new TimeSpan(30, 0, 0, 0)).Value!;
 }

@@ -2,4 +2,6 @@
   <Project Path="DispatchCore/DispatchCore.csproj" />
   <Project Path="Domain/Domain.csproj" />
   <Project Path="Domain.Tests/Domain.Tests.csproj" />
+  <Project Path="Application/Application.csproj" />
+  <Project Path="Application.Tests/Application.Tests.csproj" />
 </Solution>

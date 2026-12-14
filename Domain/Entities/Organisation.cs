@@ -1,6 +1,6 @@
 using Domain.Enums;
 
-namespace Domain;
+namespace Domain.Entities;
 
 public class Organisation : BaseEntity
 {
@@ -32,4 +32,8 @@ public class Organisation : BaseEntity
             .NotEmpty(slug, nameof(slug))
             .ToResult(() => new Organisation(Guid.NewGuid(), name, slug, status));
     }
+
+    public string GetName() => new(_name);
+    public string GetSlug() => new(_slug);
+    public Status GetStatus() => _status;
 }

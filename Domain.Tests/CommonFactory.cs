@@ -66,4 +66,7 @@ public static class CommonFactory
     public static BookingWindow CreateBookingWindow(TimeSpan? minAdvancedTime = null, TimeSpan? maxAdvancedTime = null)
         => BookingWindow.Create(minAdvancedTime ?? new TimeSpan(2, 0, 0),
         maxAdvancedTime ?? new TimeSpan(30, 0, 0, 0)).Value!;
+
+    public static Organisation CreateOrganisation(string? name = null, string? slug = null, Status? status = null)
+        => Organisation.Create(name ?? "test", slug ?? "test", status ?? Status.Active).Value!;
 }

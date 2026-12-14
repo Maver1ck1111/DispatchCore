@@ -1,3 +1,4 @@
+using Domain.Entities;
 using Domain.Enums;
 
 namespace Domain.Tests.Entities;
@@ -9,7 +10,7 @@ public class OrganisationTest
         { string.Empty, "test", Status.Active },
         { "test", string.Empty, Status.Active }
     };
-    
+
     [Theory]
     [MemberData(nameof(InvalidOrganisationsInputs))]
     public void CreateOrganisationWithSingleErrors(string name, string slug, Status status)
@@ -17,7 +18,7 @@ public class OrganisationTest
         var result = Organisation.Create(name, slug, status);
         CommonTests.CheckSingleError(result, ErrorType.Validation);
     }
-    
+
     [Fact]
     public void CreateOrganisationWithEmptyValues_ShouldReturnValidationErrors()
     {
@@ -25,7 +26,7 @@ public class OrganisationTest
 
         CommonTests.CheckMiltpleErrors(result, 2, ErrorType.Validation);
     }
-    
+
     [Fact]
     public void CreateOrganisation_ShouldReturnSuccess()
     {
